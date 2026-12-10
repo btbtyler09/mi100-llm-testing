@@ -9,6 +9,22 @@ Agent skills: [`skills/`](skills/README.md) has MI100 (gfx908) add-ons for four 
 
 vLLM officially supports MI200 and MI300 series GPUs, but older cards like the MI100 (gfx908) are not officially supported. With some modifications it is possible to run vLLM on these GPUs. The MI100 lacks FP8/FP4 hardware and is incompatible with Composable Kernel (CK) ops, but Triton-based kernels work well.
 
+**12/10/2026 Update — Qwen4-35B-A3B (GPTQ 8-bit and 4-bit, MTP)**
+* Image `btbtyler09/vllm-rocm-gfx908:v0.35.0rc0.dev-qwen4-r7rc5-serve`, now also `:latest`. Start script: [`scripts/serve_qwen4_35b_a3b.sh`](scripts/serve_qwen4_35b_a3b.sh) (`QUANT=w8|w4`, `MTP=1|0`). Models: [btbtyler09/Qwen4-35B-A3B-GPTQ-8bit](https://huggingface.co/btbtyler09/Qwen4-35B-A3B-GPTQ-8bit), [btbtyler09/Qwen4-35B-A3B-GPTQ-4bit](https://huggingface.co/btbtyler09/Qwen4-35B-A3B-GPTQ-4bit).
+* 4x MI100, TP=4, 150 W cap, 12-tier BenchAndReport:
+
+| Config | single user (tok/s, TPOT median) | c=4 | c=32 | c=128 | 16K context c=4 |
+|---|---|---|---|---|---|
+| W4 + MTP | 101.3, 8.57 ms | 248 | 540 | not measured | not measured |
+| W8 + MTP | 97.9, 8.91 ms | 200 | 564 | 878 | 169 |
+| W4, no MTP | 87.4, 10.79 ms | 187 | 667 | 994 | not measured |
+| W8, no MTP | 71.6, 13.22 ms | 167 | 717 | 1128 | 114 |
+
+* Which to use: MTP for 1-8 users (W4 + MTP is the fastest single user). From about 32 concurrent requests up, MTP off gives more aggregate throughput; W8 without MTP has the highest peak.
+* GSM8K (500 questions, 8-shot): W4 90.4 %, W8 88.2 %.
+* Reports: [W8 + MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-8bit_mtp_12tier.md), [W8](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-8bit_12tier.md), [W4 + MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_mtp_12tier.md), [W4](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_12tier.md). W4 vs W8 kernel analysis: [`Model_Reports/archive/qwen4-35b-a3b/REPORT_2026-12-09_rc5_W4_vs_W8.md`](Model_Reports/archive/qwen4-35b-a3b/REPORT_2026-12-09_rc5_W4_vs_W8.md).
+* Host RAM: the n-gram embedding table stays in pinned host memory, about 15 GiB per GPU worker. Plan for about 100 GB of host RAM.
+
 **10/5/2026 Update — Qwen3.8-Flash-Next with MTP speculative decoding**
 * Image `btbtyler09/vllm-rocm-gfx908:v0.28.0rc10.dev-q38fn-mtp` (vllm-gfx908 branch [`qwen38-flash-next-mtp`](https://github.com/btbtyler09/vllm-gfx908/tree/qwen38-flash-next-mtp)). Start script: [`scripts/serve_qwen38_flash_next_mtp.sh`](scripts/serve_qwen38_flash_next_mtp.sh) with two modes.
 * Single user with the model's MTP head (3 draft tokens per step): **166.9 tok/s thinking off / 153.8 thinking on**, against 104.9 without MTP. GSM8K 489/500 (reference 485–491).
