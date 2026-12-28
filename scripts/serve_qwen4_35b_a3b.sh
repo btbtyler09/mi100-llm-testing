@@ -28,7 +28,7 @@ docker rm -f "$NAME" >/dev/null 2>&1 || true
 docker run -d --name "$NAME" --network=host --ipc=host --group-add=video --cap-add=SYS_PTRACE \
   --security-opt seccomp=unconfined --device=/dev/kfd --device=/dev/dri "${ENVS[@]}" "${MOUNT[@]}" \
   "$IMG" vllm serve "$MODEL" --served-model-name qwen4-35b-a3b --port "$PORT" \
-    --tensor-parallel-size 4 --dtype bfloat16 --block-size 32 --gpu-memory-utilization 0.90 --max-num-batched-tokens 8192 \
+    --tensor-parallel-size 4 --dtype bfloat16 --no-enable-prefix-caching --gpu-memory-utilization 0.90 --max-num-batched-tokens 8192 \
     --attention-backend TRITON_ATTN --trust-remote-code \
     --enable-auto-tool-choice --tool-call-parser qwen4 --reasoning-parser qwen4 "${ARGS[@]}" "$@"
 echo "started $NAME ($QUANT, MTP=$MTP) on :$PORT; health: curl -sf localhost:$PORT/health"
