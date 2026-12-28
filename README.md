@@ -10,11 +10,11 @@ Agent skills: [`skills/`](skills/README.md) has MI100 (gfx908) add-ons for four 
 vLLM officially supports MI200 and MI300 series GPUs, but older cards like the MI100 (gfx908) are not officially supported. With some modifications it is possible to run vLLM on these GPUs. The MI100 lacks FP8/FP4 hardware and is incompatible with Composable Kernel (CK) ops, but Triton-based kernels work well.
 
 **12/28/2026 Important — switch prefix caching off when you serve Qwen3.8-Flash-Next, Qwen4-35B-A3B or Qwen3.6-35B-A3B**
-* What goes wrong: on our MI100 images the prefix cache can save the internal state of Qwen3.8-Flash-Next at the wrong place. A later request that starts with the same text (a next chat turn, or a shared system prompt) can then continue from a wrong state. Answers can be wrong without any error message.
-* What to do: add `--no-enable-prefix-caching` to your `vllm serve` command. Then no saved state is reused, so this fault cannot occur. Follow-up requests are slower, because old text is computed again. The start scripts and the example below now have this option.
-* Correction: earlier today this note recommended `--block-size 32`. That is not enough on Qwen3.8-Flash-Next: it makes wrong states less frequent, but does not remove them.
-* Qwen4-35B-A3B and Qwen3.6-35B-A3B: we are still checking how far they are affected. Until then, use the same option.
-* Status: checked with the scheduler code of the images on a CPU, not yet tested on MI100 cards. Images with a proper fix will follow.
+* What goes wrong: on our MI100 images the prefix cache can hand a request an older internal state of the same text. The model then continues as if a piece of the prompt was missing. Answers can be wrong without any error message.
+* What to do: add `--no-enable-prefix-caching` to your `vllm serve` command. Then no saved state is reused, so this fault cannot occur. Follow-up requests are slower, because old text is computed again. The Qwen3.8-Flash-Next start scripts and the example below have this option.
+* Qwen3.8-Flash-Next is affected most: next chat turns, and many requests that share a long beginning. `--block-size 32`, which an earlier version of this note recommended, is not enough for this model.
+* Qwen4-35B-A3B and Qwen3.6-35B-A3B: wrong states are rare, but they do occur. In addition, follow-up requests compute more old text again than necessary.
+* Status: checked with the program code of the images `v0.28.0rc10.dev-q38fn` and `latest` on a CPU, not yet tested on MI100 cards. Older images and speculative decoding (MTP) were not checked; use the option there too. The cause is known. Images with a fix will follow after a test on cards.
 
 **10/5/2026 Update — Qwen3.8-Flash-Next with MTP speculative decoding**
 * Image `btbtyler09/vllm-rocm-gfx908:v0.28.0rc10.dev-q38fn-mtp` (vllm-gfx908 branch [`qwen38-flash-next-mtp`](https://github.com/btbtyler09/vllm-gfx908/tree/qwen38-flash-next-mtp)). Start script: [`scripts/serve_qwen38_flash_next_mtp.sh`](scripts/serve_qwen38_flash_next_mtp.sh) with two modes.
