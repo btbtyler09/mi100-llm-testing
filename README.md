@@ -9,6 +9,12 @@ Agent skills: [`skills/`](skills/README.md) has MI100 (gfx908) add-ons for four 
 
 vLLM officially supports MI200 and MI300 series GPUs, but older cards like the MI100 (gfx908) are not officially supported. With some modifications it is possible to run vLLM on these GPUs. The MI100 lacks FP8/FP4 hardware and is incompatible with Composable Kernel (CK) ops, but Triton-based kernels work well.
 
+**12/28/2026 Important — add `--block-size 32` when you serve Qwen3.8-Flash-Next or Qwen4-35B-A3B**
+* What goes wrong without it: the prefix cache of our MI100 images can save the internal state of these models at the wrong place. A later request that starts with the same text (a next chat turn, or a shared system prompt) can then continue from a wrong state, on Flash-Next even from one that belongs to other text. Answers can be wrong without any error message. On Qwen4-35B-A3B this is rare; there the main effect is that old text is computed again.
+* What to do: add `--block-size 32` to your `vllm serve` command. The start scripts here now have it. vLLM still picks the larger block size that the model needs.
+* On the Flash-Next images one rare case stays: a prompt whose length is an exact multiple of the block size. To rule that out too, use `--no-enable-prefix-caching` instead. Follow-up requests are then slower, because nothing is reused.
+* Status: checked with the scheduler code of the images on a CPU, not yet tested on MI100 cards. Images with a proper fix will follow.
+
 **10/5/2026 Update — Qwen3.8-Flash-Next with MTP speculative decoding**
 * Image `btbtyler09/vllm-rocm-gfx908:v0.28.0rc10.dev-q38fn-mtp` (vllm-gfx908 branch [`qwen38-flash-next-mtp`](https://github.com/btbtyler09/vllm-gfx908/tree/qwen38-flash-next-mtp)). Start script: [`scripts/serve_qwen38_flash_next_mtp.sh`](scripts/serve_qwen38_flash_next_mtp.sh) with two modes.
 * Single user with the model's MTP head (3 draft tokens per step): **166.9 tok/s thinking off / 153.8 thinking on**, against 104.9 without MTP. GSM8K 489/500 (reference 485–491).
