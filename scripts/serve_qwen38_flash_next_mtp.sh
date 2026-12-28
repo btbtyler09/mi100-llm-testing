@@ -21,6 +21,6 @@ docker run -d --name "$NAME" --network=host --group-add=video --ipc=host --cap-a
   --env HSA_OVERRIDE_GFX_VERSION=9.0.8 "${ENVS[@]}" \
   -v "$(dirname "$MODEL")":"$(dirname "$MODEL")":ro \
   "$IMG" vllm serve "$MODEL" --served-model-name qwen3.8-flash-next --port "$PORT" \
-    --tensor-parallel-size 4 --dtype bfloat16 --block-size 32 --gpu-memory-utilization 0.90 --max-num-batched-tokens 8192 \
+    --tensor-parallel-size 4 --dtype bfloat16 --no-enable-prefix-caching --gpu-memory-utilization 0.90 --max-num-batched-tokens 8192 \
     --enable-auto-tool-choice --tool-call-parser qwen3_xml --reasoning-parser qwen3 "${ARGS[@]}" "$@"
 echo "started $NAME ($MODE) on :$PORT; health: curl -sf localhost:$PORT/health (first boot ~10 min)"

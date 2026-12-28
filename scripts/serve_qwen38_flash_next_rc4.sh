@@ -21,6 +21,6 @@ docker run -d --name "$NAME" --network=host --cpuset-cpus="0-11" --group-add=vid
   -v "$HF_CACHE":/huggingface -v "$(dirname "$MODEL")":"$(dirname "$MODEL")":ro \
   "$IMG" \
   vllm serve "$MODEL" --served-model-name qwen38-flash-next \
-    --tensor-parallel-size 4 --dtype bfloat16 --block-size 32 --max-model-len 32768 --gpu-memory-utilization 0.90 \
+    --tensor-parallel-size 4 --dtype bfloat16 --no-enable-prefix-caching --max-model-len 32768 --gpu-memory-utilization 0.90 \
     --max-num-batched-tokens 8192 --max-num-seqs 48 --hf-overrides '{"language_model_only": true}' "$@"
 echo "started $NAME ($IMG); wait: until curl -sf localhost:8000/health; do sleep 15; done  (~9 min: weights 3-5 min + PLE prewarm + compile/capture)"
