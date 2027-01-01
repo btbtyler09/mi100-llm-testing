@@ -16,11 +16,11 @@ Speed in tokens per second, all four cards together, 150 W per card unless a lin
 | Qwen4-35B-A3B, GPTQ 4-bit | the same with `QUANT=w4` | `1.1.0` | 32,768 (65,536 without MTP) | 101 | 540 (667 without MTP) | [MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_mtp_12tier.md), [no MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_12tier.md) |
 | Qwen3.8-Flash-Next 180B MoE, GPTQ 4-bit | [serve_qwen38_flash_next_mtp.sh](scripts/serve_qwen38_flash_next_mtp.sh), [without MTP](scripts/serve_qwen38_flash_next.sh) | older images, named in the scripts | 32,768 | 101 | 499 | [150 W, no MTP](Model_Reports/benchmark_Qwen3.8-Flash-Next-GPTQ-4bit_150W.md), [MTP at 200 W](Model_Reports/benchmark_Qwen3.8-Flash-Next-GPTQ-4bit_mtp_12tier.md) |
 
-The measured speed of Glimmer and Nano follows in the next days. Nano and the 8-bit Qwen4 are checked with image `1.1.0`. Glimmer runs every day on our cards with the same code, but has not been started with image `1.1.0` yet.
+The measured speed of Glimmer and Nano follows in the next days. Nano and the 8-bit Qwen4 are checked with image `1.1.0`; the 4-bit Qwen4 has not been started with it yet. Glimmer runs every day on our cards with the same code, but has not been started with image `1.1.0` yet.
 
 The Qwen4 reports were measured with the image `v0.35.0rc0.dev-qwen4-r7rc5-serve`. Each report names its image and the exact start command.
 
-MTP is speculative decoding with the model's own draft layer. It helps one user and a few users; with many users at once it is faster without it.
+MTP is speculative decoding with the model's own draft layer. In the Qwen4 reports it is faster with MTP up to 8 users at once, and faster without it from 16 users up. The script starts with MTP; `MTP=0` switches it off.
 
 ## Start a model
 

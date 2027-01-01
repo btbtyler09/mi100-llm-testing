@@ -1,8 +1,10 @@
 #!/bin/bash
 # Qwen4-35B-A3B GPTQ on 4x MI100 (gfx908), TP=4.
 #   QUANT=w8 (default) | w4    btbtyler09/Qwen4-35B-A3B-GPTQ-8bit or -4bit
+#                              State 2027-01-01: w8 is checked with image 1.1.0, w4 has not been started with it yet.
 #   MTP=1 (default) | 0        MTP speculative decoding, 3 draft tokens. MTP=1 uses max-model-len 32768, MTP=0 65536.
-# Which to use: W8 + MTP is the fastest from about 8 concurrent requests up. W4 + MTP is the fastest single user.
+# Which to use: MTP=1 is faster up to 8 users at once, MTP=0 from 16 users up (measured at 1, 2, 4, 8, 16, 32, 64, 128).
+#   w4 with MTP is the fastest for one user; w8 without MTP is the fastest from 32 users up.
 # Image 1.1.0 has the repair of the prefix cache. With an older image add --no-enable-prefix-caching.
 # The reports were measured with v0.35.0rc0.dev-qwen4-r7rc5-serve and prefix caching off.
 # Memory in the computer: about 70 GB when it runs, up to 105 GB while it starts (the n-gram table stays in host memory).
