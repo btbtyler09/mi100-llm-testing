@@ -3,7 +3,7 @@
 #   MODE=interactive (default): MTP K=3, W4 draft experts, small-M HC kernels. Best for 1-4 concurrent requests.
 #   MODE=batch: MTP off, max-num-seqs 40. Best from ~8 concurrent requests up.
 # Image: btbtyler09/vllm-rocm-gfx908:v0.28.0rc10.dev-q38fn-mtp (this branch baked in).
-# Usage: MODEL=/path/to/Qwen3.8-Flash-Next-GPTQ-4bit [MODE=batch] scripts/gfx908/serve_qwen38_flash_next_mtp.sh [extra vllm args]
+# Usage: MODEL=/path/to/Qwen3.8-Flash-Next-GPTQ-4bit [MODE=batch] scripts/serve_qwen38_flash_next_mtp.sh [extra vllm args]
 set -euo pipefail
 IMG=${IMG:-btbtyler09/vllm-rocm-gfx908:v0.28.0rc10.dev-q38fn-mtp}
 MODEL=${MODEL:?set MODEL to the Qwen3.8-Flash-Next-GPTQ-4bit directory}
