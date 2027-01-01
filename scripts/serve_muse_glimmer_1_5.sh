@@ -5,7 +5,6 @@
 #   Download first: hf download meta-models/Muse-Glimmer-1.5-30B-INT4
 # Sampling values of the maker: temperature 1.0, top_p 0.95, top_k 64 (the server takes them from the model files).
 # Low temperatures make the model repeat itself while it thinks.
-# State 2027-01-01: these settings run every day on our cards, but image 1.1.0 has not been started with them yet.
 set -euo pipefail
 IMG=${IMG:-btbtyler09/vllm-rocm-gfx908:1.1.0}
 MODEL=${MODEL:-meta-models/Muse-Glimmer-1.5-30B-INT4}; PORT=${PORT:-8000}; NAME=${NAME:-muse-glimmer}

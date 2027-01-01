@@ -6,7 +6,7 @@ per read) at --hz while each benchmark tier runs, changes the power cap live
 between passes (sudo -n /usr/local/sbin/mi100-power <W>), and reports measured
 watts, Wh per request and kWh per million output tokens per tier and cap.
 
-Usage: energy_bench.py [--caps 200,100,150,290] [--hz 2] [--container vllm-q38fn]
+Usage: energy_bench.py --tokenizer MODEL_DIR [--caps 200,100,150,290] [--hz 2] [--container vllm-q38fn]
                        [--out Model_Reports/energy_qwen38_flash_next]
 """
 import argparse, glob, json, os, re, subprocess, threading, time
@@ -68,7 +68,7 @@ def bench(container, model, tokenizer, inp, out, prompts, conc):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--caps", default="200,100,150,290"); ap.add_argument("--hz", type=float, default=2.0)
     ap.add_argument("--container", default="vllm-q38fn"); ap.add_argument("--model", default="qwen38-flash-next")
-    ap.add_argument("--tokenizer", default="/mnt/slow-storage/quant/Qwen3.8-Flash-Next-GPTQ-4bit"); ap.add_argument("--out", default="Model_Reports/energy_qwen38_flash_next")
+    ap.add_argument("--tokenizer", required=True, help="folder of the model that runs"); ap.add_argument("--out", default="Model_Reports/energy_qwen38_flash_next")
     ap.add_argument("--restore", type=int, default=200)
     ap.add_argument("--only", default="", help="regex: run only matching tiers")
     ap.add_argument("--merge", action="store_true", help="merge into an existing --out JSON instead of replacing it")
