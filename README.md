@@ -9,21 +9,13 @@ Agent skills: [`skills/`](skills/README.md) has MI100 (gfx908) add-ons for four 
 
 vLLM officially supports MI200 and MI300 series GPUs, but older cards like the MI100 (gfx908) are not officially supported. With some modifications it is possible to run vLLM on these GPUs. The MI100 lacks FP8/FP4 hardware and is incompatible with Composable Kernel (CK) ops, but Triton-based kernels work well.
 
-**12/10/2026 Update — Qwen4-35B-A3B (GPTQ 8-bit and 4-bit, MTP)**
-* Image `btbtyler09/vllm-rocm-gfx908:v0.35.0rc0.dev-qwen4-r7rc5-serve`, now also `:latest`. Start script: [`scripts/serve_qwen4_35b_a3b.sh`](scripts/serve_qwen4_35b_a3b.sh) (`QUANT=w8|w4`, `MTP=1|0`). Models: [btbtyler09/Qwen4-35B-A3B-GPTQ-8bit](https://huggingface.co/btbtyler09/Qwen4-35B-A3B-GPTQ-8bit), [btbtyler09/Qwen4-35B-A3B-GPTQ-4bit](https://huggingface.co/btbtyler09/Qwen4-35B-A3B-GPTQ-4bit).
-* 4x MI100, TP=4, 150 W cap, 12-tier BenchAndReport:
-
-| Config | single user (tok/s, TPOT median) | c=4 | c=32 | c=128 | 16K context c=4 |
-|---|---|---|---|---|---|
-| W4 + MTP | 101.3, 8.57 ms | 248 | 540 | not measured | not measured |
-| W8 + MTP | 97.9, 8.91 ms | 200 | 564 | 878 | 169 |
-| W4, no MTP | 87.4, 10.79 ms | 187 | 667 | 994 | not measured |
-| W8, no MTP | 71.6, 13.22 ms | 167 | 717 | 1128 | 114 |
-
-* Which to use: MTP for 1-8 users (W4 + MTP is the fastest single user). From about 32 concurrent requests up, MTP off gives more aggregate throughput; W8 without MTP has the highest peak.
-* GSM8K (500 questions, 8-shot): W4 90.4 %, W8 88.2 %.
-* Reports: [W8 + MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-8bit_mtp_12tier.md), [W8](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-8bit_12tier.md), [W4 + MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_mtp_12tier.md), [W4](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_12tier.md). W4 vs W8 kernel analysis: [`Model_Reports/archive/qwen4-35b-a3b/REPORT_2026-12-09_rc5_W4_vs_W8.md`](Model_Reports/archive/qwen4-35b-a3b/REPORT_2026-12-09_rc5_W4_vs_W8.md).
-* Host RAM: the n-gram embedding table stays in pinned host memory, about 15 GiB per GPU worker. Plan for about 100 GB of host RAM.
+**12/28/2026 Important — switch prefix caching off when you serve a hybrid Qwen model**
+* Which models: hybrid models mix normal attention layers with layers that keep a running state. You can see it in the model's `config.json`: the list `layer_types` contains `linear_attention`. This is the case for all models named under "Tested" below. One exception: Qwen3-Coder-Next is hybrid too, but its `config.json` does not list the layers.
+* What goes wrong: on our MI100 images the prefix cache can hand a request an older internal state of the same text. The model then continues as if a piece of the prompt was missing. Answers can be wrong without any error message.
+* What to do: add `--no-enable-prefix-caching` to your `vllm serve` command. Then no saved state is reused, so this fault cannot occur. Follow-up requests are slower, because old text is computed again. The Qwen3.8-Flash-Next start scripts and the example below have this option.
+* How often: Qwen3.8-Flash-Next is affected most, in next chat turns and when many requests share a long beginning. `--block-size 32`, which an earlier version of this note recommended, is not enough for this model. With the other tested models wrong states are rare, but they do occur, and follow-up requests compute more old text again than necessary.
+* Tested: Qwen3.8-Flash-Next, Qwen4-35B-A3B, Qwen3.6-35B-A3B, Qwen3.6-27B and Qwen3.5-9B. Built the same way, but not tested: Qwen3.8-27B, Qwen3.5-35B-A3B, Qwen3.5-122B-A10B and Qwen3-Coder-Next.
+* Status: the tests ran the program code of the images `v0.28.0rc10.dev-q38fn` (Flash-Next) and `latest` (the others) on a CPU, not yet on MI100 cards. Older images and speculative decoding (MTP) were not checked; use the option there too. The cause is known. Images with a fix will follow after a test on cards.
 
 **10/5/2026 Update — Qwen3.8-Flash-Next with MTP speculative decoding**
 * Image `btbtyler09/vllm-rocm-gfx908:v0.28.0rc10.dev-q38fn-mtp` (vllm-gfx908 branch [`qwen38-flash-next-mtp`](https://github.com/btbtyler09/vllm-gfx908/tree/qwen38-flash-next-mtp)). Start script: [`scripts/serve_qwen38_flash_next_mtp.sh`](scripts/serve_qwen38_flash_next_mtp.sh) with two modes.
@@ -116,6 +108,7 @@ docker run -d --name mi100-bench \
     --served-model-name qwen3.6-35b-4bit \
     --tensor-parallel-size 4 \
     --dtype half \
+    --no-enable-prefix-caching \
     --max-model-len 32768 \
     --gpu-memory-utilization 0.92 \
     --attention-backend TRITON_ATTN \
