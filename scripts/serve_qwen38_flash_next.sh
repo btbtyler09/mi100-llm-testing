@@ -7,10 +7,10 @@
 # defaults baked in (zero-copy PLE, W4A8 int8-dot GEMVs, fused router+top-k, W8A16 GDN/lm_head,
 # fused GDN glue, shared expert fold, W8 hyper-connection mixes, prefill round 1: RCCL unpin, AR size cap, indexer column bound, dense-causal short-context QSA, W4 large-M dequant, HC M-split sharding, query-tiled QSA prefill; round 8: fused HC chain to M<=4 with the W8 module split, tie-stable QSA top-k, MoE M=8192 config; rounds 9-11: MoE prep fold, int8 MFMA for batched decode with a swizzled-layout M=1 GEMV, fp16-compute expert GEMMs at prefill, exact top-k/top-p radix sampler, expert-deduplicated multi-row MoE kernel, fused QSA decode glue, push-based sentinel all-reduce). Requires: the 102 GB PLE n-gram table stays in host page
 # cache (>= 160 GB host RAM recommended), model at $MODEL, HF cache at $HF_CACHE.
-# Usage: MODEL=/path/to/Qwen3.8-Flash-Next-GPTQ-4bit scripts/serve_qwen38_flash_next_rc9.sh [extra vllm args]
+# Usage: MODEL=/path/to/Qwen3.8-Flash-Next-GPTQ-4bit scripts/serve_qwen38_flash_next.sh [extra vllm args]
 set -euo pipefail
 IMG=${IMG:-btbtyler09/vllm-rocm-gfx908:v0.28.0rc9.dev-q38fn}
-MODEL=${MODEL:-/mnt/slow-storage/quant/Qwen3.8-Flash-Next-GPTQ-4bit}
+MODEL=${MODEL:?set MODEL to the Qwen3.8-Flash-Next-GPTQ-4bit directory}
 HF_CACHE=${HF_CACHE:-$HOME/.cache/huggingface}
 NAME=${NAME:-vllm-q38fn}
 docker rm -f "$NAME" >/dev/null 2>&1 || true
