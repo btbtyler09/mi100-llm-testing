@@ -16,7 +16,7 @@ Speed in tokens per second, all four cards together, 150 W per card unless a lin
 | Qwen4-35B-A3B, GPTQ 4-bit | the same with `QUANT=w4` | `1.1.0` | 32,768 (65,536 without MTP) | 101 | 540 (667 without MTP) | [MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_mtp_12tier.md), [no MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_12tier.md) |
 | Qwen3.8-Flash-Next 180B MoE, GPTQ 4-bit | [serve_qwen38_flash_next_mtp.sh](scripts/serve_qwen38_flash_next_mtp.sh), [without MTP](scripts/serve_qwen38_flash_next.sh) | older images, named in the scripts | 32,768 | 101 | 499 | [150 W, no MTP](Model_Reports/benchmark_Qwen3.8-Flash-Next-GPTQ-4bit_150W.md), [MTP at 200 W](Model_Reports/benchmark_Qwen3.8-Flash-Next-GPTQ-4bit_mtp_12tier.md) |
 
-Glimmer, Nano and the 8-bit Qwen4 are checked with image `1.1.0`: text, a tool call, long conversations, and a picture for Glimmer and Qwen4. The 4-bit Qwen4 has not been started with it yet.
+Glimmer, Nano and both Qwen4 versions are checked with image `1.1.0`: text, a tool call, long conversations, and a picture for Glimmer and Qwen4.
 
 The Qwen4 reports were measured with the image `v0.35.0rc0.dev-qwen4-r7rc5-serve`. Each report names its image and the exact start command.
 
@@ -31,7 +31,7 @@ scripts/serve_muse_glimmer_1_5.sh
 
 Each script starts one container with all cards and serves an OpenAI-compatible API on port 8000. The server has no password, so keep it inside your own network. Set `PORT`, `MODEL` (a local folder) or `HF_CACHE` in front of the command if you need other values. The first start compiles kernels and takes several minutes longer than later ones.
 
-You need ROCm's kernel driver on the host, Docker, and four MI100 with 32 GB. Highest memory use in the computer, file cache included: Glimmer 52 GB, Nano 80 GB, Qwen4 105 GB (while it starts; about 70 GB after that). Set the power limit with `rocm-smi --setpoweroverdrive 150`; more than 200 W brings little ([measurements](Model_Reports/README.md)).
+You need ROCm's kernel driver on the host, Docker, and four MI100 with 32 GB. Highest memory use in the computer, file cache included: Glimmer 52 GB, Nano 80 GB, Qwen4 114 GB (while it starts; about 70 GB after that). Set the power limit with `rocm-smi --setpoweroverdrive 150`; more than 200 W brings little ([measurements](Model_Reports/README.md)).
 
 ## Important for older images: switch prefix caching off
 
