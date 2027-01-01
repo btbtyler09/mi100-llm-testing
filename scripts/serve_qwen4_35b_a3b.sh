@@ -5,8 +5,7 @@
 # Which to use: W8 + MTP is the fastest from about 8 concurrent requests up. W4 + MTP is the fastest single user.
 # Image 1.1.0 has the repair of the prefix cache. With an older image add --no-enable-prefix-caching.
 # The reports were measured with v0.35.0rc0.dev-qwen4-r7rc5-serve and prefix caching off.
-# Host RAM: the n-gram embedding table stays in pinned host memory (about 15 GiB per GPU worker). The reports ran
-# with a 93 GB container memory limit.
+# Memory in the computer: about 70 GB when it runs, up to 105 GB while it starts (the n-gram table stays in host memory).
 # Usage: [QUANT=w4] [MTP=0] [MODEL=/local/dir] [PORT=8000] scripts/serve_qwen4_35b_a3b.sh [extra vllm args]
 set -euo pipefail
 IMG=${IMG:-btbtyler09/vllm-rocm-gfx908:1.1.0}

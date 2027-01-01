@@ -27,7 +27,7 @@ hf download meta-models/Muse-Glimmer-1.5-30B-INT4
 scripts/serve_muse_glimmer_1_5.sh
 ```
 
-Each script starts one container with all cards and serves an OpenAI-compatible API on port 8000. Set `PORT`, `MODEL` (a local folder) or `HF_CACHE` in front of the command if you need other values. The first start compiles kernels and takes several minutes longer than later ones.
+Each script starts one container with all cards and serves an OpenAI-compatible API on port 8000. The server has no password, so keep it inside your own network. Set `PORT`, `MODEL` (a local folder) or `HF_CACHE` in front of the command if you need other values. The first start compiles kernels and takes several minutes longer than later ones.
 
 You need ROCm's kernel driver on the host, Docker, and four MI100. Set the power limit with `rocm-smi --setpoweroverdrive 150`; more than 200 W brings little ([measurements](Model_Reports/README.md)).
 
