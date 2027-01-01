@@ -10,11 +10,13 @@ Speed in tokens per second, all four cards together, 150 W per card unless a lin
 
 | Model | Start script | Image | Context per request | 1 user | 32 users | Report |
 |---|---|---|---|---|---|---|
-| Muse Glimmer 1.5 30B, INT4 | [serve_muse_glimmer_1_5.sh](scripts/serve_muse_glimmer_1_5.sh) | `1.1.0` | 524,288 | @G1@ | @G32@ | @GREP@ |
-| Mistral 5 Nano 95B MoE, 4-bit | [serve_mistral_5_nano.sh](scripts/serve_mistral_5_nano.sh) | `1.1.0` | 524,288 | @N1@ | @N32@ | @NREP@ |
+| Muse Glimmer 1.5 30B, INT4 | [serve_muse_glimmer_1_5.sh](scripts/serve_muse_glimmer_1_5.sh) | `1.1.0` | 524,288 | follows | follows | follows |
+| Mistral 5 Nano 95B MoE, 4-bit | [serve_mistral_5_nano.sh](scripts/serve_mistral_5_nano.sh) | `1.1.0` | 524,288 | follows | follows | follows |
 | Qwen4-35B-A3B, GPTQ 8-bit | [serve_qwen4_35b_a3b.sh](scripts/serve_qwen4_35b_a3b.sh) | `1.1.0` | 32,768 (65,536 without MTP) | 98 | 564 (717 without MTP) | [MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-8bit_mtp_12tier.md), [no MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-8bit_12tier.md) |
 | Qwen4-35B-A3B, GPTQ 4-bit | the same with `QUANT=w4` | `1.1.0` | 32,768 (65,536 without MTP) | 101 | 540 (667 without MTP) | [MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_mtp_12tier.md), [no MTP](Model_Reports/benchmark_Qwen4-35B-A3B-GPTQ-4bit_12tier.md) |
 | Qwen3.8-Flash-Next 180B MoE, GPTQ 4-bit | [serve_qwen38_flash_next_mtp.sh](scripts/serve_qwen38_flash_next_mtp.sh), [without MTP](scripts/serve_qwen38_flash_next.sh) | older images, named in the scripts | 32,768 | 101 | 499 | [150 W, no MTP](Model_Reports/benchmark_Qwen3.8-Flash-Next-GPTQ-4bit_150W.md), [MTP at 200 W](Model_Reports/benchmark_Qwen3.8-Flash-Next-GPTQ-4bit_mtp_12tier.md) |
+
+The measured speed of Glimmer and Nano follows in the next days. Nano and the 8-bit Qwen4 are checked with image `1.1.0`. Glimmer runs every day on our cards with the same code, but has not been started with image `1.1.0` yet.
 
 The Qwen4 reports were measured with the image `v0.35.0rc0.dev-qwen4-r7rc5-serve`. Each report names its image and the exact start command.
 
@@ -41,7 +43,8 @@ Start these models with `--no-enable-prefix-caching` on every image before `1.1.
 
 | Tag | For |
 |---|---|
-| `1.1.0`, `latest` | Muse Glimmer 1.5, Mistral 5 Nano, Qwen4 |
+| `1.1.0` | Muse Glimmer 1.5, Mistral 5 Nano, Qwen4 |
+| `v0.35.0rc0.dev-qwen4-r7rc5-serve`, `latest` | Qwen4 only |
 | `v0.28.0rc10.dev-q38fn-mtp` | Qwen3.8-Flash-Next with MTP |
 | `v0.28.0rc9.dev-q38fn` | Qwen3.8-Flash-Next without MTP |
 | all other tags | older models, kept for people who still use them |
